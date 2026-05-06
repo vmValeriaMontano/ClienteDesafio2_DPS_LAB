@@ -1,20 +1,31 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+
+import ListaProductos from './screens/listaproductos';
+import Escanear from './screens/escanear';
+import Comprar from './screens/comprar';
+
+const Stack = createStackNavigator();
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer>
+      <Stack.Navigator 
+        initialRouteName="ListaProductos" // Inicia directo aquí
+        screenOptions={{
+          headerStyle: { backgroundColor: '#28a745' },
+          headerTintColor: '#fff',
+        }}
+      >
+        <Stack.Screen 
+          name="ListaProductos" 
+          component={ListaProductos} 
+          options={{ title: 'Mi Inventario' }} 
+        />
+        <Stack.Screen name="Escanear" component={Escanear} />
+        <Stack.Screen name="Comprar" component={Comprar} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
