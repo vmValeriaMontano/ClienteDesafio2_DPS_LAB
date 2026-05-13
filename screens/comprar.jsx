@@ -9,8 +9,9 @@ import { colores } from '../globalStyles';
 export default function Comprar({ route, navigation }) {
   const { idLeido } = route.params;
   const [producto, setProducto] = useState();
-  const [cantidad, setCantidad] = useState('1');
+  const [cantidad, setCantidad] = useState();
   const [validacion, setValidacion] = useState()
+  const [cargando, setCargando] = useState()
   const [error, setError] = useState()
 
   const { tokenValido } = useAuth()
@@ -23,6 +24,7 @@ export default function Comprar({ route, navigation }) {
   }, [navigation])
 
   const obtenerProducto = async () => {
+    setCargando(true)
     await peticionesAuth.get(`/api/productos/${idLeido}`)
       .then(res => {
         setProducto(res.data)
@@ -40,17 +42,27 @@ export default function Comprar({ route, navigation }) {
             break;
         }
       });
+    setCargando(false)
   }
 
   const handleConfirmar = async () => {
     validarSesion()
 
     if (cantidad > producto.stock) {
-      setError("Cantidad de proudcto isuficiente")
+      setValidacion("Cantidad de proudcto isuficiente")
+      return
+    } else if (!Number.isInteger(parseInt(cantidad))) {
+      setValidacion("Solo se aceptan enteros")
+      return
+    } else if (cantidad < 1) {
+      setValidacion("Cantidad de producto no valida")
+      return
     }
+
     await peticionesAuth.put(`/api/productos/${idLeido}`, { stock: cantidad })
       .then(res => {
         navigation.navigate("ListadoProductos")
+        setValidacion("")
       })
       .catch(error => {
         if (!error.response) {
@@ -67,6 +79,14 @@ export default function Comprar({ route, navigation }) {
       });
   };
 
+  const calcualarTotal = () => {
+    if (cantidad > producto.stock || !Number.isInteger(cantidad) || cantidad < 1) {
+      return 'cantidad invalida'
+    } else {
+      return `$${cantidad * producto.precio}`
+    }
+  }
+
   const validarSesion = async () => {
     const valido = await tokenValido()
 
@@ -75,10 +95,24 @@ export default function Comprar({ route, navigation }) {
     }
   }
 
+  if (cargando) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.title}>Cargando producto</Text>
+      </View>
+    )
+  }
+
   if (!producto) {
     return (
       <View style={styles.container}>
-        <Text>{error}</Text>
+        <Text style={styles.title}>Producto no encontrado</Text>
+        <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("Escanear")}>
+          <Text style={styles.btnText}>Buscar otro producto</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate("ListadoProductos")}>
+          <Text style={styles.btnText}>Ver productos</Text>
+        </TouchableOpacity>
       </View>
     )
   }
@@ -86,7 +120,7 @@ export default function Comprar({ route, navigation }) {
   if (error) {
     return (
       <View style={styles.container}>
-        <Text>{error}</Text>
+        <Text style={styles.title}>{error}</Text>
       </View>
     )
   }
@@ -99,11 +133,11 @@ export default function Comprar({ route, navigation }) {
         <Text style={styles.descripcion}>{producto.descripcion}</Text>
         <Text style={styles.stock}>Disponible: {producto.stock}</Text>
         <Text style={styles.precio}>Precio: ${producto.precio}</Text>
+        <Text style={styles.precio}>Precio: {calcualarTotal()}</Text>
         <TextInput
           style={styles.input}
           keyboardType="numeric"
-          value={cantidad}
-          onChangeText={setCantidad}
+          onChangeText={(c) => setCantidad(Number(c))}
         />
         {validacion ?
           <Text style={styles.validacion}>{validacion}</Text>
@@ -119,10 +153,10 @@ export default function Comprar({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, justifyContent: 'center', backgroundColor: colores.background },
+  container: { flex: 1, padding: 20, justifyContent: 'flex-start', backgroundColor: colores.background },
   card: { backgroundColor: '#fff', padding: 25 },
   title: { fontSize: 32, fontWeight: 'bold', textAlign: 'center', margin: 30 },
-  stock: { fontSize: 25, color: colores.info , marginTop: 10},
+  stock: { fontSize: 25, color: colores.info, marginTop: 10 },
   precio: { fontSize: 25, fontWeight: 'bold', color: colores.success, marginTop: 10 },
   validacion: { color: colores.error },
   input: { borderBottomWidth: 1, marginVertical: 10, fontSize: 25 },

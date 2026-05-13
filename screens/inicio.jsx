@@ -17,7 +17,7 @@ export function Incio({ navigation }) {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.titulo} >Bienvenido {usuario}</Text>
+            <Text style={styles.titulo} >Bienvenido/a {usuario}</Text>
             <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("Productos")}>
                 <Image source={require("../assets/icons/inventario.png")} style={styles.img} />
                 <Text style={styles.buttonText}>Productos</Text>

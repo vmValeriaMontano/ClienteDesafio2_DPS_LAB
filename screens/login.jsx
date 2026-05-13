@@ -9,17 +9,21 @@ export default function Login({ navigation }) {
   const [usuario, setUsuario] = useState('');
   const [contrasenia, setContrasenia] = useState('');
   const [error, setError] = useState()
+  const [iniciando, setIniciando] = useState(false)
+
   const handleLogin = async () => {
 
     // Consumir endpoint de autenticación 
 
     await login.post("/api/auth/login", { usuario, contrasenia })
       .then(async res => {
+        setIniciando(true)
         await SecureStore.setItemAsync('userToken', res.data.authToken);
         navigation.navigate('Inicio')
         setUsuario(null)
         setContrasenia(null)
         setError(null)
+        setIniciando(false)
       })
       .catch(error => {
         if (!error.response) {
@@ -32,13 +36,16 @@ export default function Login({ navigation }) {
 
   };
 
+  if(iniciando){
+    return(
+      <View style={styles.container}>
+        <Text style={styles.title}>Iniciando sesión</Text>
+      </View>
+    )
+  }
+
   return (
     <View style={styles.container}>
-      {error ?
-        <Text>{error}</Text>
-        :
-        <></>
-      }
 
       <Text style={styles.title}>Inventario Inteligente</Text>
       <TextInput
@@ -54,6 +61,11 @@ export default function Login({ navigation }) {
         secureTextEntry
         onChangeText={setContrasenia}
       />
+      {error ?
+        <Text style={styles.validacion}>{error}</Text>
+        :
+        <></>
+      }
       <TouchableOpacity style={styles.button} onPress={handleLogin}>
         <Text style={styles.buttonText}>Iniciar Sesión</Text>
       </TouchableOpacity>
@@ -82,4 +94,6 @@ const styles = StyleSheet.create({
     fontSize: 20,
     textAlign: 'center',
   },
+  validacion: { color: colores.error },
+
 });

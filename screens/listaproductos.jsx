@@ -11,6 +11,7 @@ import { colores } from '../globalStyles';
 export default function ListaProductos({ navigation }) {
   const { obtenerToken, tokenValido } = useAuth()
   const [productos, setProductos] = useState([]);
+  const [cargando, setCargando] = useState()
   const [error, setError] = useState()
 
   // Esto hace que cada vez que regreses a esta pantalla, se refresque la lista
@@ -24,7 +25,7 @@ export default function ListaProductos({ navigation }) {
   }, [navigation]);
 
   const cargarDatos = async () => {
-
+    setCargando(true)
     await peticionesAuth.get("/api/productos")
       .then(res => {
         setProductos(res.data)
@@ -37,7 +38,7 @@ export default function ListaProductos({ navigation }) {
           setError("No posee autorización")
         }
       });
-    const jwt = await obtenerToken()
+    setCargando(false)
   }
 
   const elegirProducto = (id) => {
@@ -67,10 +68,20 @@ export default function ListaProductos({ navigation }) {
       });
   }
 
+  if (cargando) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.titulo}>Cargando productos</Text>
+      </View>
+    )
+  }
+
   if (error) {
-    <View style={styles.container}>
-      <Text>{error}</Text>
-    </View>
+    return (
+      <View style={styles.container}>
+        <Text style={styles.titulo}>{error}</Text>
+      </View>
+    )
   }
 
   return (
